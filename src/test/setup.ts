@@ -38,3 +38,8 @@ vi.stubGlobal('ContentService', {
   createTextOutput: vi.fn().mockReturnValue(mockTextOutput),
   MimeType: { JSON: 'application/json' },
 });
+
+vi.stubGlobal('GmailApp', {
+  getUserLabelByName: vi.fn().mockReturnValue(null),
+  search: vi.fn().mockReturnValue([]),
+});
