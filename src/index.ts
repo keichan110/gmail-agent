@@ -1,3 +1,4 @@
+import { cleanupArchivedLabels } from './gmail';
 import { log } from './log';
 
 /**
@@ -6,6 +7,7 @@ import { log } from './log';
  */
 export function runMorning(): void {
   log.info('index', 'runMorning start');
+  cleanupArchivedLabels();
   log.info('index', 'runMorning end');
 }
 
@@ -15,5 +17,6 @@ export function runMorning(): void {
  */
 export function runEvening(): void {
   log.info('index', 'runEvening start');
+  cleanupArchivedLabels();
   log.info('index', 'runEvening end');
 }
