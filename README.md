@@ -1,6 +1,12 @@
-# gas-ts-template
+# gmail-agent
 
-TypeScript・Rollup・Biome・VitestによるGoogle Apps Script（GAS）開発テンプレート。Gemini APIラッパーと指数バックオフリトライをはじめから含む。
+GAS（Google Apps Script）・Gemini API・Slack を使った Gmail 自動整理エージェント。
+
+## 機能
+
+- アーカイブ済みの `action` / `pending` ラベルを自動削除
+- 受信トレイの `action` / `pending` メールを Slack にリマインド
+- 前日の `newsletter` メールを Gemini で要約して Slack に送信
 
 ## 技術スタック
 
@@ -14,16 +20,13 @@ TypeScript・Rollup・Biome・VitestによるGoogle Apps Script（GAS）開発�
 | テスト | Vitest |
 | CI/CD | GitHub Actions |
 
-## このテンプレートの使い方
+## セットアップ
 
-1. GitHub上で **"Use this template"** をクリックして新しいリポジトリを作成
-2. クローンして依存関係をインストール：
+1. クローンして依存関係をインストール：
    ```sh
    pnpm install
    ```
-3. GASプロジェクトをセットアップ（[docs/setup/google-app-script-setup.md](docs/setup/google-app-script-setup.md) 参照）
-4. スクリプトプロパティを設定（下記参照）
-5. `src/index.ts` の `doPost` を実装する
+2. GASプロジェクトをセットアップ（[docs/setup/google-app-script-setup.md](docs/setup/google-app-script-setup.md) 参照）
 
 ## スクリプトプロパティ
 
@@ -75,14 +78,13 @@ pnpm exec clasp push
 | `CLASP_CLIENT_ID` | クライアントID | `~/.clasprc.json` の `tokens.default.client_id` |
 | `CLASP_CLIENT_SECRET` | クライアントシークレット | `~/.clasprc.json` の `tokens.default.client_secret` |
 | `CLASP_SCRIPT_ID` | GASプロジェクトのスクリプトID | script.google.com のURL または `.clasp.json` の `scriptId` |
-| `CLASP_DEPLOYMENT_ID` | ウェブアプリのデプロイID | GASエディタで初回手動デプロイ後、「デプロイを管理」から確認 |
 
 ## ディレクトリ構成
 
 ```
-gas-ts-template/
+gmail-agent/
 ├── src/
-│   ├── index.ts        # GASエントリポイント（doPost を実装する）
+│   ├── index.ts        # GASエントリポイント（runMorning / runEvening）
 │   ├── config.ts       # スクリプトプロパティの読み込みと Config 型定義
 │   ├── gemini.ts       # Gemini API ラッパー（指数バックオフリトライ付き）
 │   ├── log.ts          # ロギングユーティリティ
