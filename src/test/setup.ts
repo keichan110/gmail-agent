@@ -41,4 +41,5 @@ vi.stubGlobal('ContentService', {
 
 vi.stubGlobal('GmailApp', {
   getUserLabelByName: vi.fn().mockReturnValue(null),
+  search: vi.fn().mockReturnValue([]),
 });

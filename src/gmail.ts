@@ -1,9 +1,11 @@
 import { log } from './log';
 
 const MANAGED_LABELS = ['action', 'pending'] as const;
+const CLEANUP_BATCH_SIZE = 20;
 
 /**
  * アーカイブ済みスレッド（受信トレイにないスレッド）から action/pending ラベルを削除する。
+ * 1回あたり最大 CLEANUP_BATCH_SIZE 件/ラベルを処理する。
  * @returns 削除したラベルの総数
  */
 export function cleanupArchivedLabels(): number {
@@ -16,17 +18,15 @@ export function cleanupArchivedLabels(): number {
       continue;
     }
 
-    const threads = label.getThreads();
+    const threads = GmailApp.search(`label:${labelName} -in:inbox`, 0, CLEANUP_BATCH_SIZE);
     for (const thread of threads) {
-      if (!thread.isInInbox()) {
-        thread.removeLabel(label);
-        removed++;
-      }
+      thread.removeLabel(label);
+      removed++;
     }
 
     log.info('gmail', 'cleanupArchivedLabels processed', {
       label: labelName,
-      total: threads.length,
+      count: threads.length,
     });
   }
 

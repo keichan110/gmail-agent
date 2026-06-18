@@ -1,15 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanupArchivedLabels } from './gmail';
 
-const makeLabel = (name: string, threads: ReturnType<typeof makeThread>[]) => ({
-  name,
-  getThreads: vi.fn().mockReturnValue(threads),
-});
+const makeLabel = (name: string) => ({ name, getThreads: vi.fn() });
 
-const makeThread = (inInbox: boolean) => ({
-  isInInbox: vi.fn().mockReturnValue(inInbox),
-  removeLabel: vi.fn(),
-});
+const makeThread = () => ({ removeLabel: vi.fn() });
 
 describe('cleanupArchivedLabels', () => {
   beforeEach(() => {
@@ -22,22 +16,20 @@ describe('cleanupArchivedLabels', () => {
   });
 
   it('アーカイブ済みスレッドからラベルを削除する', () => {
-    const archivedThread = makeThread(false);
-    const inboxThread = makeThread(true);
-    const label = makeLabel('action', [archivedThread, inboxThread]);
+    const thread = makeThread();
+    const label = makeLabel('action');
     vi.mocked(GmailApp.getUserLabelByName).mockReturnValue(label as never);
+    vi.mocked(GmailApp.search).mockReturnValue([thread] as never);
 
     cleanupArchivedLabels();
 
-    expect(archivedThread.removeLabel).toHaveBeenCalledWith(label);
-    expect(inboxThread.removeLabel).not.toHaveBeenCalled();
+    expect(thread.removeLabel).toHaveBeenCalledWith(label);
   });
 
   it('削除した件数を返す', () => {
-    const archived1 = makeThread(false);
-    const archived2 = makeThread(false);
-    const label = makeLabel('action', [archived1, archived2]);
+    const label = makeLabel('action');
     vi.mocked(GmailApp.getUserLabelByName).mockReturnValue(label as never);
+    vi.mocked(GmailApp.search).mockReturnValue([makeThread(), makeThread()] as never);
 
     const result = cleanupArchivedLabels();
 
@@ -46,18 +38,13 @@ describe('cleanupArchivedLabels', () => {
   });
 
   it('action と pending の両ラベルを処理する', () => {
-    const actionLabel = makeLabel('action', []);
-    const pendingLabel = makeLabel('pending', []);
-    vi.mocked(GmailApp.getUserLabelByName).mockImplementation((name) => {
-      if (name === 'action') return actionLabel as never;
-      if (name === 'pending') return pendingLabel as never;
-      return null as never;
-    });
+    vi.mocked(GmailApp.getUserLabelByName).mockReturnValue(makeLabel('action') as never);
+    vi.mocked(GmailApp.search).mockReturnValue([]);
 
     cleanupArchivedLabels();
 
-    expect(GmailApp.getUserLabelByName).toHaveBeenCalledWith('action');
-    expect(GmailApp.getUserLabelByName).toHaveBeenCalledWith('pending');
+    expect(GmailApp.search).toHaveBeenCalledWith('label:action -in:inbox', 0, 20);
+    expect(GmailApp.search).toHaveBeenCalledWith('label:pending -in:inbox', 0, 20);
   });
 
   it('ラベルが存在しない場合はスキップしてwarnログを出す', () => {
@@ -68,8 +55,8 @@ describe('cleanupArchivedLabels', () => {
   });
 
   it('スレッドが0件の場合は0を返す', () => {
-    const label = makeLabel('action', []);
-    vi.mocked(GmailApp.getUserLabelByName).mockReturnValue(label as never);
+    vi.mocked(GmailApp.getUserLabelByName).mockReturnValue(makeLabel('action') as never);
+    vi.mocked(GmailApp.search).mockReturnValue([]);
 
     const result = cleanupArchivedLabels();
 
