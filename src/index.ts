@@ -1,11 +1,4 @@
 import { log } from './log';
-import { createResponse } from './utils';
-
-// biome-ignore lint/correctness/noUnusedFunctionParameters: implement and use e
-export function doPost(e: GoogleAppsScript.Events.DoPost): GoogleAppsScript.Content.TextOutput {
-  // TODO: implement
-  return createResponse(true, 'ok');
-}
 
 /**
  * 朝のスケジュール実行（7時台トリガー）。
